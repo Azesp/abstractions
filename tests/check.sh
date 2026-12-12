@@ -18,6 +18,16 @@ cd "$work/build"
 printf '<configuration><packageSources><clear/><add key="empty" value="%s"/></packageSources></configuration>' "$work/empty" > NuGet.Config
 dotnet restore --configfile NuGet.Config
 dotnet pack --no-restore -c Release -o "$work/feed"
+mkdir "$work/repeat" "$work/second-feed"
+cp *.cs *.csproj NuGet.Config "$work/repeat/"
+(
+  cd "$work/repeat"
+  dotnet restore --configfile NuGet.Config
+  dotnet pack --no-restore -c Release -o "$work/second-feed"
+)
+sha256sum "$work/feed/"*.nupkg "$work/second-feed/"*.nupkg
+for f in "$work/feed/"*.nupkg "$work/second-feed/"*.nupkg; do unzip -p "$f" "*.dll" | sha256sum; done
+cmp "$work/feed/"*.nupkg "$work/second-feed/"*.nupkg
 python3 - "$work/feed/Azesp.Abstractions.0.1.0-local.nupkg" <<'PY'
 import sys,zipfile,xml.etree.ElementTree as ET
 with zipfile.ZipFile(sys.argv[1]) as z:
