@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Azesp.Abstractions/Azesp.Abstractions.csproj" />
+  <Project Path="tests/Azesp.Abstractions.Tests.csproj" />
+</Solution>
